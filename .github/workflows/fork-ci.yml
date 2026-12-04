@@ -2,8 +2,9 @@ name: Fork CI
 
 # This fork's own CI, in place of Ledger's reusable workflows: unit tests,
 # then the app built with Ledger's builder image and its functional tests
-# run on Speculos for every device. Run it by hand with "golden" to capture
-# new reference screenshots: they are pushed to golden/<run id>-<device>.
+# run on Speculos for every device. Run it by hand with "golden", or push a
+# golden-request/* branch, to capture new reference screenshots: they are
+# pushed to golden/<run id>-<device>.
 # It uses no actions, only git and Ledger's pinned builder image, and is
 # kept out of pull requests sent to LedgerHQ/app-xrp.
 
@@ -11,7 +12,7 @@ on:
   pull_request:
     branches: [master]
   push:
-    branches: [master, "ci/**"]
+    branches: [master, "ci/**", "golden-request/**"]
   workflow_dispatch:
     inputs:
       golden:
@@ -66,7 +67,9 @@ jobs:
     needs: unit-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.golden) }}
+    if: >-
+      ${{ !(github.event_name == 'workflow_dispatch' && inputs.golden)
+      && !startsWith(github.ref, 'refs/heads/golden-request/') }}
     permissions:
       contents: read
     strategy:
@@ -146,7 +149,9 @@ jobs:
     needs: unit-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.golden }}
+    if: >-
+      ${{ (github.event_name == 'workflow_dispatch' && inputs.golden)
+      || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/golden-request/')) }}
     permissions:
       contents: write
     strategy:
