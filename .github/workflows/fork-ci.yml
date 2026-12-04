@@ -11,7 +11,7 @@ on:
   pull_request:
     branches: [master]
   push:
-    branches: [master]
+    branches: [master, "ci/**"]
   workflow_dispatch:
     inputs:
       golden:
@@ -129,11 +129,16 @@ jobs:
           def clean(text: str) -> str:
               return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
+          failed = []
           for case in ET.parse("report.xml").iter("testcase"):
               for problem in list(case.iter("failure")) + list(case.iter("error")):
-                  name = clean(case.get("name", "test"))
-                  message = clean((problem.get("message") or problem.text or "failed")[:2000])
-                  print(f"::error title={name}::{message}")
+                  name = case.get("name", "test").replace("/home/runner/work/app-xrp/app-xrp/tests/standalone/testcases/", "")
+                  failed.append((name, problem.get("message") or "", problem.text or ""))
+          if failed:
+              names = "\n".join(name for name, _, _ in failed)
+              print(f"::error title={len(failed)} failed tests, in run order::{clean(names)}")
+          for name, message, details in failed[:8]:
+              print(f"::error title={clean(name)}::{clean((message + chr(10) + details)[-3000:])}")
           PY
 
   golden:
@@ -204,11 +209,16 @@ jobs:
           def clean(text: str) -> str:
               return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
+          failed = []
           for case in ET.parse("report.xml").iter("testcase"):
               for problem in list(case.iter("failure")) + list(case.iter("error")):
-                  name = clean(case.get("name", "test"))
-                  message = clean((problem.get("message") or problem.text or "failed")[:2000])
-                  print(f"::error title={name}::{message}")
+                  name = case.get("name", "test").replace("/home/runner/work/app-xrp/app-xrp/tests/standalone/testcases/", "")
+                  failed.append((name, problem.get("message") or "", problem.text or ""))
+          if failed:
+              names = "\n".join(name for name, _, _ in failed)
+              print(f"::error title={len(failed)} failed tests, in run order::{clean(names)}")
+          for name, message, details in failed[:8]:
+              print(f"::error title={clean(name)}::{clean((message + chr(10) + details)[-3000:])}")
           PY
 
       - name: Push reference screenshots
