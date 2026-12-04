@@ -1,0 +1,21 @@
+{
+    "TransactionType": "AMMClawback",
+    "Account": "OWN_ADDR",
+    "Fee": "10",
+    "Flags": 0,
+    "Sequence": 21,
+    "Holder": "rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW",
+    "Asset": {
+        "currency": "FOO",
+        "issuer": "OWN_ADDR"
+    },
+    "Asset2": {
+        "currency": "XRP"
+    },
+    "Amount": {
+        "currency": "FOO",
+        "issuer": "OWN_ADDR",
+        "value": "1000"
+    },
+    "SigningPubKey": "OWN_PUBKEY"
+}

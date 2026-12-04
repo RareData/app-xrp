@@ -1,0 +1,10 @@
+{
+    "TransactionType": "DelegateSet",
+    "Account": "OWN_ADDR",
+    "Fee": "10",
+    "Flags": 0,
+    "Sequence": 33,
+    "Authorize": "rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW",
+    "Permissions": [],
+    "SigningPubKey": "OWN_PUBKEY"
+}
