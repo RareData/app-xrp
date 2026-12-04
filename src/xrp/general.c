@@ -105,6 +105,20 @@ static const char* resolve_transaction_name(uint16_t value) {
             return "AMM Bid";
         case TRANSACTION_AMM_DELETE:
             return "AMM Delete";
+        case TRANSACTION_DID_SET:
+            return "DID Set";
+        case TRANSACTION_DID_DELETE:
+            return "DID Delete";
+        case TRANSACTION_CREDENTIAL_CREATE:
+            return "Credential Create";
+        case TRANSACTION_CREDENTIAL_ACCEPT:
+            return "Credential Accept";
+        case TRANSACTION_CREDENTIAL_DELETE:
+            return "Credential Delete";
+        case TRANSACTION_PERMISSIONED_DOMAIN_SET:
+            return "Domain Set";
+        case TRANSACTION_PERMISSIONED_DOMAIN_DELETE:
+            return "Domain Delete";
         default:
             return "Unknown";
     }
@@ -153,6 +167,8 @@ static bool should_format_blob_as_string(field_t* field) {
         case XRP_VL_MEMO_FORMAT:
         case XRP_VL_MEMO_DATA:
         case XRP_VL_URI:
+        case XRP_VL_DID_DOCUMENT:
+        case XRP_VL_CREDENTIAL_TYPE:
             return is_purely_ascii(field->data.ptr, field->length, false);
         default:
             return false;

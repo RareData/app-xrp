@@ -125,6 +125,13 @@ static bool is_supported_transaction_type(uint16_t t) {
         case TRANSACTION_AMM_VOTE:
         case TRANSACTION_AMM_BID:
         case TRANSACTION_AMM_DELETE:
+        case TRANSACTION_DID_SET:
+        case TRANSACTION_DID_DELETE:
+        case TRANSACTION_CREDENTIAL_CREATE:
+        case TRANSACTION_CREDENTIAL_ACCEPT:
+        case TRANSACTION_CREDENTIAL_DELETE:
+        case TRANSACTION_PERMISSIONED_DOMAIN_SET:
+        case TRANSACTION_PERMISSIONED_DOMAIN_DELETE:
             return true;
         default:
             return false;

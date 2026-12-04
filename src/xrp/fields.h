@@ -131,6 +131,8 @@ typedef enum {
 #define XRP_VL_MEMO_TYPE       0x0C
 #define XRP_VL_MEMO_DATA       0x0D
 #define XRP_VL_MEMO_FORMAT     0x0E
+#define XRP_VL_DID_DOCUMENT    0x1A
+#define XRP_VL_CREDENTIAL_TYPE 0x1F
 #define XRP_VL_FULFILLMENT     0x10
 #define XRP_VL_CONDITION       0x11
 #define XRP_VL_DID_DOCUMENT    0x1A

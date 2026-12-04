@@ -221,6 +221,12 @@ const char* resolve_field_name(field_t* field) {
                 return "Fulfillment";
             case 17:
                 return "Condition";
+            case 26:
+                return "DID Document";
+            case 27:
+                return "Data";
+            case 31:
+                return "Credential Type";
         }
     }
 
@@ -254,6 +260,8 @@ const char* resolve_field_name(field_t* field) {
                 return "NFToken Minter";
             case 12:
                 return "Delegate";
+            case 24:
+                return "Subject";
         }
     }
 
@@ -271,6 +279,8 @@ const char* resolve_field_name(field_t* field) {
                 return "Signer";
             case 27:
                 return "Auth Account";
+            case 33:
+                return "Credential";
         }
     }
 
@@ -288,6 +298,8 @@ const char* resolve_field_name(field_t* field) {
                 return "NFTokens";
             case 25:
                 return "Auth Accounts";
+            case 28:
+                return "Accepted Credentials";
         }
     }
 

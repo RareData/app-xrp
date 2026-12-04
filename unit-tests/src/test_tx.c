@@ -139,6 +139,14 @@ static const char* testcases[] = {
     "02-offer-domain-hybrid.raw",
     "../../tests/standalone/testcases/33-domains-credentials-delegate/"
     "03-payment-delegate.raw",
+    "../../tests/standalone/testcases/34-credentials/01-create.raw",
+    "../../tests/standalone/testcases/34-credentials/02-accept.raw",
+    "../../tests/standalone/testcases/34-credentials/03-delete.raw",
+    "../../tests/standalone/testcases/35-permissioned-domains/01-create.raw",
+    "../../tests/standalone/testcases/35-permissioned-domains/02-update.raw",
+    "../../tests/standalone/testcases/35-permissioned-domains/03-delete.raw",
+    "../../tests/standalone/testcases/36-did/01-set.raw",
+    "../../tests/standalone/testcases/36-did/02-delete.raw",
     NULL,
 };
 
