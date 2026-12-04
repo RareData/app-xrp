@@ -1,0 +1,233 @@
+name: Fork CI
+
+# This fork's own CI, in place of Ledger's reusable workflows: unit tests,
+# then the app built with Ledger's builder image and its functional tests
+# run on Speculos for every device. Run it by hand with "golden" to capture
+# new reference screenshots: they are pushed to golden/<run id>-<device>.
+# It uses no actions, only git and Ledger's pinned builder image, and is
+# kept out of pull requests sent to LedgerHQ/app-xrp.
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      golden:
+        description: Capture reference screenshots and push them to golden/<run id>-<device>
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  LEDGER_BUILDER: ghcr.io/ledgerhq/ledger-app-builder/ledger-app-builder-lite@sha256:cb71385f41516fe6c06ef3487f65fe98beccc3d362c4eadb52ffc4dc33725f54
+
+permissions: {}
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        env:
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/$REPOSITORY" "$SHA"
+          git checkout -q FETCH_HEAD
+
+      - name: Install cmocka
+        run: |
+          set -eu
+          sudo apt-get update -q
+          sudo apt-get install -y -q libcmocka-dev
+
+      - name: Build and run
+        run: |
+          set -eu
+          cd unit-tests
+          cmake -S . -B build -DCMAKE_C_COMPILER=gcc
+          cmake --build build -j "$(nproc)"
+          cd build
+          ctest --output-on-failure
+
+  functional:
+    name: Speculos ${{ matrix.device.name }}
+    needs: unit-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.golden) }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        device:
+          - { name: Nano X, model: nanox, sdk: NANOX_SDK }
+          - { name: Nano S Plus, model: nanosp, sdk: NANOSP_SDK }
+          - { name: Stax, model: stax, sdk: STAX_SDK }
+          - { name: Flex, model: flex, sdk: FLEX_SDK }
+          - { name: Apex P, model: apex_p, sdk: APEX_P_SDK }
+    env:
+      MODEL: ${{ matrix.device.model }}
+      SDK: ${{ matrix.device.sdk }}
+      GOLDEN: "false"
+    steps:
+      - name: Check out
+        env:
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/$REPOSITORY" "$SHA"
+          git checkout -q FETCH_HEAD
+
+      - name: Build the app
+        run: |
+          set -eu
+          docker run --rm --network none -e SDK -v "$PWD:/app" -w /app "$LEDGER_BUILDER" \
+            sh -c 'make -j "$(nproc)" BOLOS_SDK="$(printenv "$SDK")"'
+          sudo chown -R "$(id -u):$(id -g)" build
+          find build -name app.elf
+
+      - name: Install Speculos and the test client
+        run: |
+          set -eu
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-user-static
+          python3 -m venv .venv
+          .venv/bin/pip install -q -r tests/standalone/requirements.txt
+
+      - name: Run the functional tests
+        run: |
+          set -eu
+          set -- --tb=short -v --device "$MODEL" --junitxml=report.xml
+          if [ "$GOLDEN" = true ]; then
+            set -- "$@" --golden_run
+          fi
+          .venv/bin/pytest tests/standalone "$@"
+
+      - name: Report failures on the pull request
+        if: failure()
+        run: |
+          set -eu
+          [ -f report.xml ] || exit 0
+          .venv/bin/python - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          def clean(text: str) -> str:
+              return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+          for case in ET.parse("report.xml").iter("testcase"):
+              for problem in list(case.iter("failure")) + list(case.iter("error")):
+                  name = clean(case.get("name", "test"))
+                  message = clean((problem.get("message") or problem.text or "failed")[:2000])
+                  print(f"::error title={name}::{message}")
+          PY
+
+  golden:
+    name: Golden run ${{ matrix.device.name }}
+    needs: unit-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.golden }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        device:
+          - { name: Nano X, model: nanox, sdk: NANOX_SDK }
+          - { name: Nano S Plus, model: nanosp, sdk: NANOSP_SDK }
+          - { name: Stax, model: stax, sdk: STAX_SDK }
+          - { name: Flex, model: flex, sdk: FLEX_SDK }
+          - { name: Apex P, model: apex_p, sdk: APEX_P_SDK }
+    env:
+      MODEL: ${{ matrix.device.model }}
+      SDK: ${{ matrix.device.sdk }}
+      GOLDEN: "true"
+    steps:
+      - name: Check out
+        env:
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/$REPOSITORY" "$SHA"
+          git checkout -q FETCH_HEAD
+
+      - name: Build the app
+        run: |
+          set -eu
+          docker run --rm --network none -e SDK -v "$PWD:/app" -w /app "$LEDGER_BUILDER" \
+            sh -c 'make -j "$(nproc)" BOLOS_SDK="$(printenv "$SDK")"'
+          sudo chown -R "$(id -u):$(id -g)" build
+          find build -name app.elf
+
+      - name: Install Speculos and the test client
+        run: |
+          set -eu
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-user-static
+          python3 -m venv .venv
+          .venv/bin/pip install -q -r tests/standalone/requirements.txt
+
+      - name: Run the functional tests
+        run: |
+          set -eu
+          set -- --tb=short -v --device "$MODEL" --junitxml=report.xml
+          if [ "$GOLDEN" = true ]; then
+            set -- "$@" --golden_run
+          fi
+          .venv/bin/pytest tests/standalone "$@"
+
+      - name: Report failures on the pull request
+        if: failure()
+        run: |
+          set -eu
+          [ -f report.xml ] || exit 0
+          .venv/bin/python - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          def clean(text: str) -> str:
+              return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+          for case in ET.parse("report.xml").iter("testcase"):
+              for problem in list(case.iter("failure")) + list(case.iter("error")):
+                  name = clean(case.get("name", "test"))
+                  message = clean((problem.get("message") or problem.text or "failed")[:2000])
+                  print(f"::error title={name}::{message}")
+          PY
+
+      - name: Push reference screenshots
+        if: ${{ !cancelled() && env.GOLDEN == 'true' }}
+        env:
+          RUN_ID: ${{ github.run_id }}
+          REPOSITORY: ${{ github.repository }}
+          PUSH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          branch="golden/$RUN_ID-$MODEL"
+          git switch -c "$branch"
+          git add tests/standalone/snapshots
+          if git diff --cached --quiet; then
+            echo "No screenshots changed on $MODEL."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Reference screenshots for $MODEL (run $RUN_ID)"
+          git push -q "https://x-access-token:$PUSH_TOKEN@github.com/$REPOSITORY" "$branch"
+          echo "Pushed $branch"
