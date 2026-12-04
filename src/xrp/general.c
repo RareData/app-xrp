@@ -162,7 +162,7 @@ static bool should_format_blob_as_string(field_t* field) {
 }
 
 void blob_formatter(field_t* field, field_value_t* dst) {
-    if (field->data.ptr == NULL) {
+    if (field->data.ptr == NULL || field->length == 0) {
         strncpy(dst->buf, "[empty]", sizeof(dst->buf));
         return;
     }

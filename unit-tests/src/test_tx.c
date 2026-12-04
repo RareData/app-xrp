@@ -67,6 +67,7 @@ static const char* testcases[] = {
     "../../tests/standalone/testcases/06-account-set/09-require-tag.raw",
     "../../tests/standalone/testcases/06-account-set/"
     "10-clear-account-txn-id.raw",
+    "../../tests/standalone/testcases/06-account-set/11-clear-domain.raw",
     "../../tests/standalone/testcases/07-check-cancel/01-basic.raw",
     "../../tests/standalone/testcases/08-check-cash/01-basic.raw",
     "../../tests/standalone/testcases/08-check-cash/02-amount.raw",
