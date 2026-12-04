@@ -1,0 +1,7 @@
+Transaction Type; Domain Set
+Account;   rTooLkitCks     h5mQa67eaa2     JaWHDBnHkpy   
+Fee; XRP 0.00001
+Credential Type [1]; KYC_VERIFIED_2026
+Issuer [1];   rsA2Lpzuawew    SBQXkiju3YQ     TMzW13pAAdW   
+Credential Type [2]; AML
+Issuer [2];   rf1BiGeXwwQo    i8Z2ueFYTEX     SwuJYfV2Jpn   

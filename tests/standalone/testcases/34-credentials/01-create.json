@@ -1,0 +1,12 @@
+{
+    "TransactionType": "CredentialCreate",
+    "Account": "OWN_ADDR",
+    "Fee": "10",
+    "Flags": 0,
+    "Sequence": 51,
+    "Subject": "rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW",
+    "CredentialType": "4B59435F56455249464945445F32303236",
+    "Expiration": 852076800,
+    "URI": "68747470733A2F2F6578616D706C652E636F6D2F637265642F31",
+    "SigningPubKey": "OWN_PUBKEY"
+}

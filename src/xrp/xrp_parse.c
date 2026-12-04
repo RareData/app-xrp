@@ -125,6 +125,13 @@ static bool is_supported_transaction_type(uint16_t t) {
         case TRANSACTION_AMM_VOTE:
         case TRANSACTION_AMM_BID:
         case TRANSACTION_AMM_DELETE:
+        case TRANSACTION_DID_SET:
+        case TRANSACTION_DID_DELETE:
+        case TRANSACTION_CREDENTIAL_CREATE:
+        case TRANSACTION_CREDENTIAL_ACCEPT:
+        case TRANSACTION_CREDENTIAL_DELETE:
+        case TRANSACTION_PERMISSIONED_DOMAIN_SET:
+        case TRANSACTION_PERMISSIONED_DOMAIN_DELETE:
             return true;
         default:
             return false;
@@ -334,17 +341,15 @@ err_t read_vector256_field(parseContext_t* context, field_t* field) {
         CHECK(append_new_field(context, &hash256));
         hash256->data_type = STI_HASH256;
         // A Vector256 entry carries no buy/sell semantics of its own; label
-        // it generically and let the array index tell entries apart.
+        // it by the list it belongs to and let the array index tell entries
+        // apart.
         //
-        // The XRPL protocol also has Vector256 fields other than
-        // NFTokenOffers (Indexes, Hashes, Amendments, CredentialIDs), but
-        // this app only recognizes NFTokenOffers (field id 4) in
-        // resolve_field_name()'s STI_VECTOR256 case (fields.c): any other
-        // Vector256 field's own id resolves to "Unknown" and forces blind
-        // signing before these synthesized entries are ever displayed. That
-        // is why it's safe to hardcode this label here rather than branch
-        // on field->id.
-        hash256->id = XRP_HASH256_NFTOKEN_OFFER;
+        // The app recognizes two Vector256 fields in resolve_field_name()'s
+        // STI_VECTOR256 case (fields.c): NFTokenOffers and CredentialIDs. Any
+        // other Vector256 field's own id resolves to "Unknown" and forces
+        // blind signing before these synthesized entries are ever displayed.
+        hash256->id = (field->id == XRP_VECTOR256_CREDENTIAL_IDS) ? XRP_HASH256_CREDENTIAL_ID
+                                                                  : XRP_HASH256_NFTOKEN_OFFER;
         hash256->data.hash256 =
             (hash256_t*)(field->data.ptr + (i * XRP_VECTOR256_SIZE));
         hash256->length = XRP_VECTOR256_SIZE;

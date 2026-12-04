@@ -186,9 +186,10 @@ static void format_offer_create_flags(uint32_t value, field_value_t* dst) {
 #define TF_IMMEDIATE_OR_CANCEL 0x00020000u
 #define TF_FILL_OR_KILL 0x00040000u
 #define TF_SELL 0x00080000u
+#define TF_HYBRID              0x00100000u
 // Keep in sync with the checks below (see ACCOUNT_SET_KNOWN_FLAGS).
 #define OFFER_CREATE_KNOWN_FLAGS \
-    (TF_PASSIVE | TF_IMMEDIATE_OR_CANCEL | TF_FILL_OR_KILL | TF_SELL)
+    (TF_PASSIVE | TF_IMMEDIATE_OR_CANCEL | TF_FILL_OR_KILL | TF_SELL | TF_HYBRID)
 
     size_t offset = 0;
     if (HAS_FLAG(value, TF_PASSIVE)) {
@@ -204,7 +205,10 @@ static void format_offer_create_flags(uint32_t value, field_value_t* dst) {
     }
 
     if (HAS_FLAG(value, TF_SELL)) {
-        append_item(dst, offset, "Sell");
+        offset = append_item(dst, offset, "Sell");
+    }
+    if (HAS_FLAG(value, TF_HYBRID)) {
+        append_item(dst, offset, "Hybrid");
     }
 }
 

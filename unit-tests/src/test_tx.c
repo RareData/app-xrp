@@ -133,6 +133,20 @@ static const char* testcases[] = {
     "../../tests/standalone/testcases/28-amm-bid/01-basic.raw",
     "../../tests/standalone/testcases/28-amm-bid/02-min-max.raw",
     "../../tests/standalone/testcases/29-amm-vote/01-basic.raw",
+    "../../tests/standalone/testcases/33-domains-credentials-delegate/"
+    "01-payment-credentials.raw",
+    "../../tests/standalone/testcases/33-domains-credentials-delegate/"
+    "02-offer-domain-hybrid.raw",
+    "../../tests/standalone/testcases/33-domains-credentials-delegate/"
+    "03-payment-delegate.raw",
+    "../../tests/standalone/testcases/34-credentials/01-create.raw",
+    "../../tests/standalone/testcases/34-credentials/02-accept.raw",
+    "../../tests/standalone/testcases/34-credentials/03-delete.raw",
+    "../../tests/standalone/testcases/35-permissioned-domains/01-create.raw",
+    "../../tests/standalone/testcases/35-permissioned-domains/02-update.raw",
+    "../../tests/standalone/testcases/35-permissioned-domains/03-delete.raw",
+    "../../tests/standalone/testcases/36-did/01-set.raw",
+    "../../tests/standalone/testcases/36-did/02-delete.raw",
     NULL,
 };
 
