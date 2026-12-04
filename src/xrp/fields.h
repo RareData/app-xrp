@@ -41,6 +41,7 @@ typedef enum {
 
     // Custom field types
     STI_CURRENCY = 0xF0,
+    STI_SIGNING_ACCOUNT = 0xF1,
 } field_type_t;
 
 // Small collection of used field IDs
@@ -241,5 +242,7 @@ bool is_normal_account_field(field_t *field);
 const char *resolve_field_name(field_t *field);
 bool is_field_hidden(field_t *field);
 bool is_field_recognized(field_t *field);
+
+bool is_signing_account_field(field_t *field);
 
 #endif  // LEDGER_APP_XRP_FIELDS_H

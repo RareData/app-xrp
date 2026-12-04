@@ -73,7 +73,7 @@ def verify_version(root_path: Path, version: str) -> None:
     assert version == vers_str
 
 
-def verify_ecdsa_secp256k1(tx: bytes, sig: bytes, raw_tx_path: str) -> bool:
+def verify_ecdsa_secp256k1(tx: bytes, sig: bytes, raw_tx_path: str, signing_account: bytes | None = None) -> bool:
     """Verify the transaction signature"""
 
     # Get Public key
@@ -95,6 +95,8 @@ def verify_ecdsa_secp256k1(tx: bytes, sig: bytes, raw_tx_path: str) -> bool:
         hash2.update(key_hash)
         key_hash = hash2.digest()
         key_hash = key_hash[:20]
+        if signing_account is not None:
+            key_hash = signing_account
     else:
         hdr = bytes(TX_PREFIX_SINGLE)
         key_hash = b""

@@ -29,6 +29,7 @@
 #define P2_CHAINCODE              0x01
 #define P1_MASK_ORDER             0x01u
 #define P1_MASK_MORE              0x80u
+#define P2_SIGN_FOR_ACCOUNT       0x20u
 #define P2_SECP256K1              0x40u
 #define P2_ED25519                0x80u
 

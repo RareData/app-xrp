@@ -59,6 +59,9 @@ void format_field(field_t* field, field_value_t* dst) {
         case STI_ACCOUNT:
             account_formatter(field, dst);
             break;
+        case STI_SIGNING_ACCOUNT:
+            account_formatter(field, dst);
+            break;
         case STI_CURRENCY:
             currency_formatter(field, dst);
             break;
