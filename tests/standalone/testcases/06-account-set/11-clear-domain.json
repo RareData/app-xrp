@@ -1,0 +1,9 @@
+{
+    "TransactionType": "AccountSet",
+    "Account": "OWN_ADDR",
+    "Fee": "10",
+    "Flags": 0,
+    "Sequence": 81,
+    "Domain": "",
+    "SigningPubKey": "OWN_PUBKEY"
+}

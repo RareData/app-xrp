@@ -67,6 +67,7 @@ static const char* testcases[] = {
     "../../tests/standalone/testcases/06-account-set/09-require-tag.raw",
     "../../tests/standalone/testcases/06-account-set/"
     "10-clear-account-txn-id.raw",
+    "../../tests/standalone/testcases/06-account-set/11-clear-domain.raw",
     "../../tests/standalone/testcases/07-check-cancel/01-basic.raw",
     "../../tests/standalone/testcases/08-check-cash/01-basic.raw",
     "../../tests/standalone/testcases/08-check-cash/02-amount.raw",
@@ -121,6 +122,8 @@ static const char* testcases[] = {
     "../../tests/standalone/testcases/22-nftoken-cancel-offer/"
     "02-large-vector.raw",
     "../../tests/standalone/testcases/24-clawback/01-basic.raw",
+    "../../tests/standalone/testcases/30-nftoken-modify/01-basic.raw",
+    "../../tests/standalone/testcases/30-nftoken-modify/02-remove-uri.raw",
     "../../tests/standalone/testcases/25-amm-create/01-basic.raw",
     "../../tests/standalone/testcases/26-amm-deposit/01-one-sided.raw",
     "../../tests/standalone/testcases/26-amm-deposit/02-two-sided.raw",

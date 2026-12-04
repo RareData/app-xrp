@@ -118,6 +118,7 @@ static bool is_supported_transaction_type(uint16_t t) {
         case TRANSACTION_NFTOKEN_BURN:
         case TRANSACTION_NFTOKEN_CREATE_OFFER:
         case TRANSACTION_NFTOKEN_CANCEL_OFFER:
+        case TRANSACTION_NFTOKEN_MODIFY:
         case TRANSACTION_CLAWBACK:
         case TRANSACTION_AMM_CREATE:
         case TRANSACTION_AMM_DEPOSIT:
@@ -661,6 +662,17 @@ err_t post_process_transaction(parseContext_t* context) {
         field->data_type = STI_ACCOUNT;
         field->id = XRP_ACCOUNT_REGULAR_KEY;
         field->data.ptr = NULL;  // Special value to indicate empty regular key
+    }
+
+    // NFTokenModify without a URI removes the NFToken's URI: show that
+    if (context->transaction_type == TRANSACTION_NFTOKEN_MODIFY &&
+        !has_field(context, STI_VL, XRP_VL_URI, true)) {
+        field_t* field;
+        CHECK(append_new_field(context, &field));
+        field->data_type = STI_VL;
+        field->id = XRP_VL_URI;
+        field->length = 0;
+        field->data.ptr = NULL;  // Special value to indicate a removed URI
     }
 
     // Show which account a multi-signature is made for when the host asked
