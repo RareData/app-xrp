@@ -396,6 +396,15 @@ static void format_amm_withdraw_flags(uint32_t value, field_value_t* dst) {
     }
 }
 
+#define TF_CLAW_TWO_ASSETS       0x00000001u
+#define AMM_CLAWBACK_KNOWN_FLAGS (TF_CLAW_TWO_ASSETS)
+
+static void format_amm_clawback_flags(uint32_t value, field_value_t* dst) {
+    if (HAS_FLAG(value, TF_CLAW_TWO_ASSETS)) {
+        append_item(dst, 0, "Claw Two Assets");
+    }
+}
+
 void format_flags(field_t* field, field_value_t* dst) {
     uint32_t value = field->data.u32;
     switch (parse_context.transaction_type) {
@@ -425,6 +434,9 @@ void format_flags(field_t* field, field_value_t* dst) {
             break;
         case TRANSACTION_AMM_WITHDRAW:
             format_amm_withdraw_flags(value, dst);
+            break;
+        case TRANSACTION_AMM_CLAWBACK:
+            format_amm_clawback_flags(value, dst);
             break;
         default:
             snprintf(dst->buf, sizeof(dst->buf),
@@ -476,6 +488,11 @@ bool has_unknown_flags(uint16_t transaction_type, uint32_t value) {
             break;
         case TRANSACTION_AMM_WITHDRAW:
             known |= AMM_WITHDRAW_KNOWN_FLAGS;
+            break;
+        case TRANSACTION_AMM_CLAWBACK:
+            known |= AMM_CLAWBACK_KNOWN_FLAGS;
+            break;
+        case TRANSACTION_DELEGATE_SET:
             break;
         default:
             // No specific-flag formatter for this type: nothing to check.
