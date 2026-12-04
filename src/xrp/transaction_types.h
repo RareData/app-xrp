@@ -56,6 +56,13 @@
 #define TRANSACTION_AMM_VOTE               38
 #define TRANSACTION_AMM_BID                39
 #define TRANSACTION_AMM_DELETE             40
+#define TRANSACTION_DID_SET                    49
+#define TRANSACTION_DID_DELETE                 50
+#define TRANSACTION_CREDENTIAL_CREATE          58
+#define TRANSACTION_CREDENTIAL_ACCEPT          59
+#define TRANSACTION_CREDENTIAL_DELETE          60
+#define TRANSACTION_PERMISSIONED_DOMAIN_SET    62
+#define TRANSACTION_PERMISSIONED_DOMAIN_DELETE 63
 #define TRANSACTION_DELEGATE_SET           64
 
 static inline bool is_transaction_type_field(field_t *field) {

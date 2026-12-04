@@ -137,6 +137,20 @@ static const char* testcases[] = {
     "../../tests/standalone/testcases/31-amm-clawback/02-two-assets.raw",
     "../../tests/standalone/testcases/32-delegate-set/01-basic.raw",
     "../../tests/standalone/testcases/32-delegate-set/02-remove.raw",
+    "../../tests/standalone/testcases/33-domains-credentials-delegate/"
+    "01-payment-credentials.raw",
+    "../../tests/standalone/testcases/33-domains-credentials-delegate/"
+    "02-offer-domain-hybrid.raw",
+    "../../tests/standalone/testcases/33-domains-credentials-delegate/"
+    "03-payment-delegate.raw",
+    "../../tests/standalone/testcases/34-credentials/01-create.raw",
+    "../../tests/standalone/testcases/34-credentials/02-accept.raw",
+    "../../tests/standalone/testcases/34-credentials/03-delete.raw",
+    "../../tests/standalone/testcases/35-permissioned-domains/01-create.raw",
+    "../../tests/standalone/testcases/35-permissioned-domains/02-update.raw",
+    "../../tests/standalone/testcases/35-permissioned-domains/03-delete.raw",
+    "../../tests/standalone/testcases/36-did/01-set.raw",
+    "../../tests/standalone/testcases/36-did/02-delete.raw",
     NULL,
 };
 
@@ -187,7 +201,7 @@ static const char* negative_testcases[] = {
     "03-nftoken-accept-offer.raw",
     "../../tests/standalone/testcases/blind-sign/"
     "04-nftoken-accept-offer-broker.raw",
-    // A DelegateSet permission the app can't name (here CredentialCreate)
+    // A DelegateSet permission the app can't name (here MPTokenIssuanceCreate)
     // can't be shown to the user, so it must blind sign.
     "../../tests/standalone/testcases/blind-sign/"
     "05-delegate-set-unknown-permission.raw",

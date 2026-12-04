@@ -148,6 +148,10 @@ const char* resolve_field_name(field_t* field) {
                 return "NFToken Buy Offer";
             case 29:
                 return "NFToken Sell Offer";
+            case 34:
+                return "Domain ID";
+            case 0xFD:
+                return "Credential ID";
             case 0xFE:
                 return "NFToken Offer";
         }
@@ -224,6 +228,12 @@ const char* resolve_field_name(field_t* field) {
                 return "Fulfillment";
             case 17:
                 return "Condition";
+            case 26:
+                return "DID Document";
+            case 27:
+                return "Data";
+            case 31:
+                return "Credential Type";
         }
     }
 
@@ -232,6 +242,8 @@ const char* resolve_field_name(field_t* field) {
             // vector 256
             case 4:
                 return "NFToken Offers";
+            case 5:
+                return "Credential IDs";
         }
     }
 
@@ -255,6 +267,10 @@ const char* resolve_field_name(field_t* field) {
                 return "NFToken Minter";
             case 11:
                 return "Holder";
+            case 12:
+                return "Delegate";
+            case 24:
+                return "Subject";
         }
     }
 
@@ -274,6 +290,8 @@ const char* resolve_field_name(field_t* field) {
                 return "Permission";
             case 27:
                 return "Auth Account";
+            case 33:
+                return "Credential";
         }
     }
 
@@ -291,6 +309,8 @@ const char* resolve_field_name(field_t* field) {
                 return "NFTokens";
             case 25:
                 return "Auth Accounts";
+            case 28:
+                return "Accepted Credentials";
             case 29:
                 return "Permissions";
         }
