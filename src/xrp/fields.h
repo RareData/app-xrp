@@ -93,11 +93,13 @@ typedef enum {
 #define XRP_HASH256_CHANNEL            0x16
 #define XRP_HASH256_CHECK_ID           0x18
 #define XRP_HASH256_NFTOKEN_BUY_OFFER  0x1C
+#define XRP_HASH256_DOMAIN_ID          0x22
 #define XRP_HASH256_NFTOKEN_SELL_OFFER 0x1D
 // Not a real XRPL field code: a Vector256 entry has no per-element field ID
 // of its own, so this display-only value is picked far outside the range
 // rippled actually assigns to Hash256 fields.
 #define XRP_HASH256_NFTOKEN_OFFER 0xFE
+#define XRP_HASH256_CREDENTIAL_ID 0xFD
 // AMOUNT
 #define XRP_UINT64_AMOUNT                    0x01
 #define XRP_UINT64_BALANCE                   0x02
@@ -146,10 +148,12 @@ typedef enum {
 #define XRP_ACCOUNT_OTHER_CHAIN_DESTINATION    0x13
 #define XRP_ACCOUNT_ATTESTATION_SIGNER_ACCOUNT 0x14
 #define XRP_ACCOUNT_ATTESTATION_REWARD_ACCOUNT 0x15
+#define XRP_ACCOUNT_DELEGATE                   0x0C
 #define XRP_ACCOUNT_LOCKING_CHAIN_DOOR         0x16
 #define XRP_ACCOUNT_ISSUING_CHAIN_DOOR         0x17
 // VECTOR256
 #define XRP_VECTOR256_NF_TOKEN_OFFERS 0x04
+#define XRP_VECTOR256_CREDENTIAL_IDS  0x05
 // STOBJECT
 #define XRP_STOBJECT_MEMO         0x0A
 #define XRP_STOBJECT_SIGNER_ENTRY 0x0B
