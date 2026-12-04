@@ -105,6 +105,8 @@ static const char* resolve_transaction_name(uint16_t value) {
             return "AMM Bid";
         case TRANSACTION_AMM_DELETE:
             return "AMM Delete";
+        case TRANSACTION_NFTOKEN_MODIFY:
+            return "NFToken Modify";
         default:
             return "Unknown";
     }
@@ -160,6 +162,11 @@ static bool should_format_blob_as_string(field_t* field) {
 }
 
 void blob_formatter(field_t* field, field_value_t* dst) {
+    if (field->data.ptr == NULL) {
+        strncpy(dst->buf, "[empty]", sizeof(dst->buf));
+        return;
+    }
+
     bool too_long = false;
     size_t max_size = sizeof(dst->buf) - 1;
 

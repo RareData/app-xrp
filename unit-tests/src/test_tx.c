@@ -121,6 +121,8 @@ static const char* testcases[] = {
     "../../tests/standalone/testcases/22-nftoken-cancel-offer/"
     "02-large-vector.raw",
     "../../tests/standalone/testcases/24-clawback/01-basic.raw",
+    "../../tests/standalone/testcases/30-nftoken-modify/01-basic.raw",
+    "../../tests/standalone/testcases/30-nftoken-modify/02-remove-uri.raw",
     "../../tests/standalone/testcases/25-amm-create/01-basic.raw",
     "../../tests/standalone/testcases/26-amm-deposit/01-one-sided.raw",
     "../../tests/standalone/testcases/26-amm-deposit/02-two-sided.raw",

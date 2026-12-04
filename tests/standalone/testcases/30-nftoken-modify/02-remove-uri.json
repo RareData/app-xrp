@@ -1,0 +1,9 @@
+{
+    "TransactionType": "NFTokenModify",
+    "Account": "OWN_ADDR",
+    "Fee": "10",
+    "Flags": 0,
+    "Sequence": 12,
+    "NFTokenID": "000B013A95F14B0044F78A264E41713C64B5F89242540EE208C3098E00000D65",
+    "SigningPubKey": "OWN_PUBKEY"
+}
