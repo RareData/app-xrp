@@ -186,9 +186,10 @@ static void format_offer_create_flags(uint32_t value, field_value_t* dst) {
 #define TF_IMMEDIATE_OR_CANCEL 0x00020000u
 #define TF_FILL_OR_KILL 0x00040000u
 #define TF_SELL 0x00080000u
+#define TF_HYBRID              0x00100000u
 // Keep in sync with the checks below (see ACCOUNT_SET_KNOWN_FLAGS).
 #define OFFER_CREATE_KNOWN_FLAGS \
-    (TF_PASSIVE | TF_IMMEDIATE_OR_CANCEL | TF_FILL_OR_KILL | TF_SELL)
+    (TF_PASSIVE | TF_IMMEDIATE_OR_CANCEL | TF_FILL_OR_KILL | TF_SELL | TF_HYBRID)
 
     size_t offset = 0;
     if (HAS_FLAG(value, TF_PASSIVE)) {
@@ -204,7 +205,10 @@ static void format_offer_create_flags(uint32_t value, field_value_t* dst) {
     }
 
     if (HAS_FLAG(value, TF_SELL)) {
-        append_item(dst, offset, "Sell");
+        offset = append_item(dst, offset, "Sell");
+    }
+    if (HAS_FLAG(value, TF_HYBRID)) {
+        append_item(dst, offset, "Hybrid");
     }
 }
 
@@ -392,6 +396,15 @@ static void format_amm_withdraw_flags(uint32_t value, field_value_t* dst) {
     }
 }
 
+#define TF_CLAW_TWO_ASSETS       0x00000001u
+#define AMM_CLAWBACK_KNOWN_FLAGS (TF_CLAW_TWO_ASSETS)
+
+static void format_amm_clawback_flags(uint32_t value, field_value_t* dst) {
+    if (HAS_FLAG(value, TF_CLAW_TWO_ASSETS)) {
+        append_item(dst, 0, "Claw Two Assets");
+    }
+}
+
 void format_flags(field_t* field, field_value_t* dst) {
     uint32_t value = field->data.u32;
     switch (parse_context.transaction_type) {
@@ -421,6 +434,9 @@ void format_flags(field_t* field, field_value_t* dst) {
             break;
         case TRANSACTION_AMM_WITHDRAW:
             format_amm_withdraw_flags(value, dst);
+            break;
+        case TRANSACTION_AMM_CLAWBACK:
+            format_amm_clawback_flags(value, dst);
             break;
         default:
             snprintf(dst->buf, sizeof(dst->buf),
@@ -472,6 +488,21 @@ bool has_unknown_flags(uint16_t transaction_type, uint32_t value) {
             break;
         case TRANSACTION_AMM_WITHDRAW:
             known |= AMM_WITHDRAW_KNOWN_FLAGS;
+            break;
+        case TRANSACTION_AMM_CLAWBACK:
+            known |= AMM_CLAWBACK_KNOWN_FLAGS;
+            break;
+        // New transaction types without type-specific flags: only the
+        // universal flags are known, so any other bit forces blind signing.
+        case TRANSACTION_DID_SET:
+        case TRANSACTION_DID_DELETE:
+        case TRANSACTION_CREDENTIAL_CREATE:
+        case TRANSACTION_CREDENTIAL_ACCEPT:
+        case TRANSACTION_CREDENTIAL_DELETE:
+        case TRANSACTION_NFTOKEN_MODIFY:
+        case TRANSACTION_PERMISSIONED_DOMAIN_SET:
+        case TRANSACTION_PERMISSIONED_DOMAIN_DELETE:
+        case TRANSACTION_DELEGATE_SET:
             break;
         default:
             // No specific-flag formatter for this type: nothing to check.

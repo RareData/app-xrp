@@ -64,6 +64,7 @@ typedef struct transactionContext_t {
     uint32_t bip32_path[MAX_BIP32_PATH];
     uint8_t raw_tx[MAX_RAW_TX];
     uint32_t raw_tx_length;
+    xrp_account_t signing_account;
 } transactionContext_t;
 
 typedef union {

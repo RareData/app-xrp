@@ -42,6 +42,10 @@ typedef struct {
     uint8_t array_index1;
     uint8_t array_index2;
     uint8_t object_depth;
+    // Account a multi-signature is made for when the host asks to sign for
+    // another account (P2_SIGN_FOR_ACCOUNT). NULL signs for the account of
+    // the device's own key.
+    xrp_account_t *signing_account;
 } parseContext_t;
 
 int parse_tx(parseContext_t *parse_context);

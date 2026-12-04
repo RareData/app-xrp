@@ -105,6 +105,26 @@ static const char* resolve_transaction_name(uint16_t value) {
             return "AMM Bid";
         case TRANSACTION_AMM_DELETE:
             return "AMM Delete";
+        case TRANSACTION_AMM_CLAWBACK:
+            return "AMM Clawback";
+        case TRANSACTION_DID_SET:
+            return "DID Set";
+        case TRANSACTION_DID_DELETE:
+            return "DID Delete";
+        case TRANSACTION_CREDENTIAL_CREATE:
+            return "Credential Create";
+        case TRANSACTION_CREDENTIAL_ACCEPT:
+            return "Credential Accept";
+        case TRANSACTION_CREDENTIAL_DELETE:
+            return "Credential Delete";
+        case TRANSACTION_NFTOKEN_MODIFY:
+            return "NFToken Modify";
+        case TRANSACTION_PERMISSIONED_DOMAIN_SET:
+            return "Domain Set";
+        case TRANSACTION_PERMISSIONED_DOMAIN_DELETE:
+            return "Domain Delete";
+        case TRANSACTION_DELEGATE_SET:
+            return "Delegate Set";
         default:
             return "Unknown";
     }
@@ -121,8 +141,62 @@ void uint16_formatter(field_t* field, field_value_t* dst) {
     }
 }
 
+bool is_permission_value(field_t* field) {
+    return field->data_type == STI_UINT32 && field->id == XRP_UINT32_PERMISSION_VALUE;
+}
+
+// A DelegateSet permission is either a whole transaction type (its type
+// number plus one) or one of the granular permissions from 65537 on. NULL
+// for a value the app can't name, which then forces blind signing.
+const char* resolve_permission_name(uint32_t value) {
+    switch (value) {
+        case 65537:
+            return "Trustline Authorize";
+        case 65538:
+            return "Trustline Freeze";
+        case 65539:
+            return "Trustline Unfreeze";
+        case 65540:
+            return "Account Domain Set";
+        case 65541:
+            return "Account Email Hash Set";
+        case 65542:
+            return "Account Message Key Set";
+        case 65543:
+            return "Account Transfer Rate Set";
+        case 65544:
+            return "Account Tick Size Set";
+        case 65545:
+            return "Payment Mint";
+        case 65546:
+            return "Payment Burn";
+        case 65547:
+            return "MPToken Issuance Lock";
+        case 65548:
+            return "MPToken Issuance Unlock";
+        default:
+            break;
+    }
+
+    if (value == 0 || value > UINT16_MAX + 1u) {
+        return NULL;
+    }
+
+    uint16_t transaction_type = (uint16_t) (value - 1);
+    if (transaction_type == TRANSACTION_INVALID) {
+        return NULL;
+    }
+
+    const char* name = resolve_transaction_name(transaction_type);
+    return strcmp(name, "Unknown") == 0 ? NULL : name;
+}
+
 void uint32_formatter(field_t* field, field_value_t* dst) {
-    if (is_flag(field)) {
+    if (is_permission_value(field)) {
+        const char* name = resolve_permission_name(field->data.u32);
+        strncpy(dst->buf, name == NULL ? "Unknown" : name, sizeof(dst->buf) - 1);
+        dst->buf[sizeof(dst->buf) - 1] = '\x00';
+    } else if (is_flag(field)) {
         format_flags(field, dst);
     } else if (is_time(field)) {
         format_time(field, dst);
@@ -134,6 +208,11 @@ void uint32_formatter(field_t* field, field_value_t* dst) {
         uint32_t value = field->data.u32;
         snprintf(dst->buf, sizeof(dst->buf), "%u", value);
     }
+}
+
+void no_permissions_formatter(field_t* field, field_value_t* dst) {
+    (void) field;
+    strncpy(dst->buf, "[none]", sizeof(dst->buf));
 }
 
 void hash_formatter128(field_t* field, field_value_t* dst) {
@@ -153,6 +232,8 @@ static bool should_format_blob_as_string(field_t* field) {
         case XRP_VL_MEMO_FORMAT:
         case XRP_VL_MEMO_DATA:
         case XRP_VL_URI:
+        case XRP_VL_DID_DOCUMENT:
+        case XRP_VL_CREDENTIAL_TYPE:
             return is_purely_ascii(field->data.ptr, field->length, false);
         default:
             return false;
@@ -160,6 +241,11 @@ static bool should_format_blob_as_string(field_t* field) {
 }
 
 void blob_formatter(field_t* field, field_value_t* dst) {
+    if (field->data.ptr == NULL || field->length == 0) {
+        strncpy(dst->buf, "[empty]", sizeof(dst->buf));
+        return;
+    }
+
     bool too_long = false;
     size_t max_size = sizeof(dst->buf) - 1;
 

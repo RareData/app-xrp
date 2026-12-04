@@ -1,0 +1,5 @@
+Transaction Type; Delegate Set
+Account;   rTooLkitCks     h5mQa67eaa2     JaWHDBnHkpy   
+Fee; XRP 0.00001
+Authorize;   rsA2Lpzuawew    SBQXkiju3YQ     TMzW13pAAdW   
+Permissions; [none]

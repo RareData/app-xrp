@@ -125,6 +125,16 @@ static bool is_supported_transaction_type(uint16_t t) {
         case TRANSACTION_AMM_VOTE:
         case TRANSACTION_AMM_BID:
         case TRANSACTION_AMM_DELETE:
+        case TRANSACTION_AMM_CLAWBACK:
+        case TRANSACTION_DID_SET:
+        case TRANSACTION_DID_DELETE:
+        case TRANSACTION_CREDENTIAL_CREATE:
+        case TRANSACTION_CREDENTIAL_ACCEPT:
+        case TRANSACTION_CREDENTIAL_DELETE:
+        case TRANSACTION_NFTOKEN_MODIFY:
+        case TRANSACTION_PERMISSIONED_DOMAIN_SET:
+        case TRANSACTION_PERMISSIONED_DOMAIN_DELETE:
+        case TRANSACTION_DELEGATE_SET:
             return true;
         default:
             return false;
@@ -334,17 +344,15 @@ err_t read_vector256_field(parseContext_t* context, field_t* field) {
         CHECK(append_new_field(context, &hash256));
         hash256->data_type = STI_HASH256;
         // A Vector256 entry carries no buy/sell semantics of its own; label
-        // it generically and let the array index tell entries apart.
+        // it by the list it belongs to and let the array index tell entries
+        // apart.
         //
-        // The XRPL protocol also has Vector256 fields other than
-        // NFTokenOffers (Indexes, Hashes, Amendments, CredentialIDs), but
-        // this app only recognizes NFTokenOffers (field id 4) in
-        // resolve_field_name()'s STI_VECTOR256 case (fields.c): any other
-        // Vector256 field's own id resolves to "Unknown" and forces blind
-        // signing before these synthesized entries are ever displayed. That
-        // is why it's safe to hardcode this label here rather than branch
-        // on field->id.
-        hash256->id = XRP_HASH256_NFTOKEN_OFFER;
+        // The app recognizes two Vector256 fields in resolve_field_name()'s
+        // STI_VECTOR256 case (fields.c): NFTokenOffers and CredentialIDs. Any
+        // other Vector256 field's own id resolves to "Unknown" and forces
+        // blind signing before these synthesized entries are ever displayed.
+        hash256->id = (field->id == XRP_VECTOR256_CREDENTIAL_IDS) ? XRP_HASH256_CREDENTIAL_ID
+                                                                  : XRP_HASH256_NFTOKEN_OFFER;
         hash256->data.hash256 =
             (hash256_t*)(field->data.ptr + (i * XRP_VECTOR256_SIZE));
         hash256->length = XRP_VECTOR256_SIZE;
@@ -656,6 +664,45 @@ err_t post_process_transaction(parseContext_t* context) {
         field->data_type = STI_ACCOUNT;
         field->id = XRP_ACCOUNT_REGULAR_KEY;
         field->data.ptr = NULL;  // Special value to indicate empty regular key
+    }
+
+    // DelegateSet without any permission removes all the delegate's access:
+    // show that instead of a review with nothing about permissions
+    if (context->transaction_type == TRANSACTION_DELEGATE_SET &&
+        !has_field(context, STI_UINT32, XRP_UINT32_PERMISSION_VALUE, false)) {
+        field_t* field;
+        CHECK(append_new_field(context, &field));
+        field->data_type = STI_NO_PERMISSIONS;
+        field->id = 1;
+        field->length = 0;
+        field->data.ptr = NULL;
+    }
+
+    // NFTokenModify without a URI removes the NFToken's URI: show that
+    if (context->transaction_type == TRANSACTION_NFTOKEN_MODIFY &&
+        !has_field(context, STI_VL, XRP_VL_URI, true)) {
+        field_t* field;
+        CHECK(append_new_field(context, &field));
+        field->data_type = STI_VL;
+        field->id = XRP_VL_URI;
+        field->length = 0;
+        field->data.ptr = NULL;  // Special value to indicate a removed URI
+    }
+
+    // Show which account a multi-signature is made for when the host asked
+    // to sign for another account. That is only meaningful when multi-signing.
+    if (context->signing_account != NULL) {
+        if (!context->has_empty_pub_key) {
+            err.err = INVALID_STATE;
+            return err;
+        }
+
+        field_t* field;
+        CHECK(append_new_field(context, &field));
+        field->data_type = STI_SIGNING_ACCOUNT;
+        field->id = 1;
+        field->length = XRP_ACCOUNT_SIZE;
+        field->data.account = context->signing_account;
     }
 
     return err;

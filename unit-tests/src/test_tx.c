@@ -67,6 +67,7 @@ static const char* testcases[] = {
     "../../tests/standalone/testcases/06-account-set/09-require-tag.raw",
     "../../tests/standalone/testcases/06-account-set/"
     "10-clear-account-txn-id.raw",
+    "../../tests/standalone/testcases/06-account-set/11-clear-domain.raw",
     "../../tests/standalone/testcases/07-check-cancel/01-basic.raw",
     "../../tests/standalone/testcases/08-check-cash/01-basic.raw",
     "../../tests/standalone/testcases/08-check-cash/02-amount.raw",
@@ -121,6 +122,8 @@ static const char* testcases[] = {
     "../../tests/standalone/testcases/22-nftoken-cancel-offer/"
     "02-large-vector.raw",
     "../../tests/standalone/testcases/24-clawback/01-basic.raw",
+    "../../tests/standalone/testcases/30-nftoken-modify/01-basic.raw",
+    "../../tests/standalone/testcases/30-nftoken-modify/02-remove-uri.raw",
     "../../tests/standalone/testcases/25-amm-create/01-basic.raw",
     "../../tests/standalone/testcases/26-amm-deposit/01-one-sided.raw",
     "../../tests/standalone/testcases/26-amm-deposit/02-two-sided.raw",
@@ -133,6 +136,24 @@ static const char* testcases[] = {
     "../../tests/standalone/testcases/28-amm-bid/01-basic.raw",
     "../../tests/standalone/testcases/28-amm-bid/02-min-max.raw",
     "../../tests/standalone/testcases/29-amm-vote/01-basic.raw",
+    "../../tests/standalone/testcases/31-amm-clawback/01-basic.raw",
+    "../../tests/standalone/testcases/31-amm-clawback/02-two-assets.raw",
+    "../../tests/standalone/testcases/32-delegate-set/01-basic.raw",
+    "../../tests/standalone/testcases/32-delegate-set/02-remove.raw",
+    "../../tests/standalone/testcases/33-domains-credentials-delegate/"
+    "01-payment-credentials.raw",
+    "../../tests/standalone/testcases/33-domains-credentials-delegate/"
+    "02-offer-domain-hybrid.raw",
+    "../../tests/standalone/testcases/33-domains-credentials-delegate/"
+    "03-payment-delegate.raw",
+    "../../tests/standalone/testcases/34-credentials/01-create.raw",
+    "../../tests/standalone/testcases/34-credentials/02-accept.raw",
+    "../../tests/standalone/testcases/34-credentials/03-delete.raw",
+    "../../tests/standalone/testcases/35-permissioned-domains/01-create.raw",
+    "../../tests/standalone/testcases/35-permissioned-domains/02-update.raw",
+    "../../tests/standalone/testcases/35-permissioned-domains/03-delete.raw",
+    "../../tests/standalone/testcases/36-did/01-set.raw",
+    "../../tests/standalone/testcases/36-did/02-delete.raw",
     NULL,
 };
 
@@ -183,6 +204,10 @@ static const char* negative_testcases[] = {
     "03-nftoken-accept-offer.raw",
     "../../tests/standalone/testcases/blind-sign/"
     "04-nftoken-accept-offer-broker.raw",
+    // A DelegateSet permission the app can't name (here MPTokenIssuanceCreate)
+    // can't be shown to the user, so it must blind sign.
+    "../../tests/standalone/testcases/blind-sign/"
+    "05-delegate-set-unknown-permission.raw",
     NULL,
 };
 
@@ -336,10 +361,87 @@ void test_invalid_transactions(void** state) {
     }
 }
 
+static uint8_t* parse_with_signing_account(const char* filename,
+                                           xrp_account_t* signing_account,
+                                           int* result) {
+    size_t size;
+    uint8_t* data = load_transaction_data(filename, &size);
+
+    memset(&parse_context, 0, sizeof(parse_context));
+    parse_context.data = data;
+    parse_context.length = size;
+    parse_context.signing_account = signing_account;
+    *result = parse_tx(&parse_context);
+
+    return data;
+}
+
+void test_signing_account_is_shown_after_account(void** state) {
+    (void) state;
+
+    xrp_account_t signing_account;
+    for (size_t i = 0; i < sizeof(signing_account.buf); i++) {
+        signing_account.buf[i] = (uint8_t) (0x11 + i);
+    }
+
+    int result;
+    uint8_t* data = parse_with_signing_account(
+        "../../tests/standalone/testcases/01-payment/"
+        "17-multi-sign-parallel.raw",
+        &signing_account,
+        &result);
+    assert_int_equal(result, 0);
+
+    parseResult_t* transaction = &parse_context.result;
+    assert_true(transaction->num_fields > 3);
+
+    field_name_t name;
+    update_title(&transaction->fields[1], &name);
+    assert_string_equal(name.buf, "Account");
+
+    field_t* field = &transaction->fields[2];
+    update_title(field, &name);
+    assert_string_equal(name.buf, "Signing For");
+    assert_ptr_equal(field->data.account, &signing_account);
+
+    field_t as_account = *field;
+    as_account.data_type = STI_ACCOUNT;
+    as_account.id = XRP_ACCOUNT_DESTINATION;
+    field_value_t shown;
+    field_value_t expected;
+    update_value(field, &shown);
+    update_value(&as_account, &expected);
+    assert_string_equal(shown.buf, expected.buf);
+
+    for (int i = 3; i < transaction->num_fields; i++) {
+        assert_false(is_signing_account_field(&transaction->fields[i]));
+    }
+
+    free(data);
+}
+
+void test_signing_account_requires_multi_sign(void** state) {
+    (void) state;
+
+    xrp_account_t signing_account;
+    memset(signing_account.buf, 0x11, sizeof(signing_account.buf));
+
+    int result;
+    uint8_t* data =
+        parse_with_signing_account("../../tests/standalone/testcases/01-payment/01-basic.raw",
+                                   &signing_account,
+                                   &result);
+    assert_int_not_equal(result, 0);
+
+    free(data);
+}
+
 int main() {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_transactions),
         cmocka_unit_test(test_invalid_transactions),
+        cmocka_unit_test(test_signing_account_is_shown_after_account),
+        cmocka_unit_test(test_signing_account_requires_multi_sign),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

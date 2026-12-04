@@ -41,6 +41,8 @@ typedef enum {
 
     // Custom field types
     STI_CURRENCY = 0xF0,
+    STI_SIGNING_ACCOUNT = 0xF1,
+    STI_NO_PERMISSIONS = 0xF2,
 } field_type_t;
 
 // Small collection of used field IDs
@@ -79,6 +81,7 @@ typedef enum {
 #define XRP_UINT32_TICKET_COUNT          0x28
 #define XRP_UINT32_TICKET_SEQUENCE       0x29
 #define XRP_UINT32_NFTOKEN_TAXON         0x2A
+#define XRP_UINT32_PERMISSION_VALUE      0x34
 // HASH128
 #define XRP_HASH128_EMAIL_HASH 0x01
 // HASH256
@@ -93,9 +96,11 @@ typedef enum {
 #define XRP_HASH256_CHECK_ID           0x18
 #define XRP_HASH256_NFTOKEN_BUY_OFFER  0x1C
 #define XRP_HASH256_NFTOKEN_SELL_OFFER 0x1D
+#define XRP_HASH256_DOMAIN_ID          0x22
 // Not a real XRPL field code: a Vector256 entry has no per-element field ID
 // of its own, so this display-only value is picked far outside the range
 // rippled actually assigns to Hash256 fields.
+#define XRP_HASH256_CREDENTIAL_ID 0xFD
 #define XRP_HASH256_NFTOKEN_OFFER 0xFE
 // AMOUNT
 #define XRP_UINT64_AMOUNT                    0x01
@@ -132,6 +137,7 @@ typedef enum {
 #define XRP_VL_CONDITION       0x11
 #define XRP_VL_DID_DOCUMENT    0x1A
 #define XRP_VL_DATA            0x1B
+#define XRP_VL_CREDENTIAL_TYPE 0x1F
 // AccountID
 #define XRP_ACCOUNT_ACCOUNT                    0x01
 #define XRP_ACCOUNT_OWNER                      0x02
@@ -141,14 +147,18 @@ typedef enum {
 #define XRP_ACCOUNT_UNAUTHORIZE                0x06
 #define XRP_ACCOUNT_REGULAR_KEY                0x08
 #define XRP_ACCOUNT_NFTOKEN_MINTER             0x09
+#define XRP_ACCOUNT_HOLDER                     0x0B
+#define XRP_ACCOUNT_DELEGATE                   0x0C
 #define XRP_ACCOUNT_OTHER_CHAIN_SOURCE         0x12
 #define XRP_ACCOUNT_OTHER_CHAIN_DESTINATION    0x13
 #define XRP_ACCOUNT_ATTESTATION_SIGNER_ACCOUNT 0x14
 #define XRP_ACCOUNT_ATTESTATION_REWARD_ACCOUNT 0x15
 #define XRP_ACCOUNT_LOCKING_CHAIN_DOOR         0x16
 #define XRP_ACCOUNT_ISSUING_CHAIN_DOOR         0x17
+#define XRP_ACCOUNT_SUBJECT                    0x18
 // VECTOR256
 #define XRP_VECTOR256_NF_TOKEN_OFFERS 0x04
+#define XRP_VECTOR256_CREDENTIAL_IDS  0x05
 // STOBJECT
 #define XRP_STOBJECT_MEMO         0x0A
 #define XRP_STOBJECT_SIGNER_ENTRY 0x0B
@@ -241,5 +251,7 @@ bool is_normal_account_field(field_t *field);
 const char *resolve_field_name(field_t *field);
 bool is_field_hidden(field_t *field);
 bool is_field_recognized(field_t *field);
+
+bool is_signing_account_field(field_t *field);
 
 #endif  // LEDGER_APP_XRP_FIELDS_H

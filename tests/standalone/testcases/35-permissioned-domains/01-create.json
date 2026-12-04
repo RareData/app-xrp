@@ -1,0 +1,22 @@
+{
+    "TransactionType": "PermissionedDomainSet",
+    "Account": "OWN_ADDR",
+    "Fee": "10",
+    "Flags": 0,
+    "Sequence": 61,
+    "AcceptedCredentials": [
+        {
+            "Credential": {
+                "Issuer": "rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW",
+                "CredentialType": "4B59435F56455249464945445F32303236"
+            }
+        },
+        {
+            "Credential": {
+                "Issuer": "rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn",
+                "CredentialType": "414D4C"
+            }
+        }
+    ],
+    "SigningPubKey": "OWN_PUBKEY"
+}
