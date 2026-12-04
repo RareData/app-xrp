@@ -21,6 +21,7 @@
 
 #include "common.h"
 #include "flags.h"
+#include "general.h"
 
 #define HIDE(t, i)                                     \
     if (field->data_type == (t) && field->id == (i) && \
@@ -106,7 +107,13 @@ const char* resolve_field_name(field_t* field) {
                 return "Ticket Sequence";
             case 42:
                 return "NFToken Taxon";
+            case 52:
+                return "Permission";
         }
+    }
+
+    if (field->data_type == STI_NO_PERMISSIONS) {
+        return "Permissions";
     }
 
     if (field->data_type == STI_HASH128) {
@@ -246,6 +253,8 @@ const char* resolve_field_name(field_t* field) {
                 return "Regular Key";
             case 9:
                 return "NFToken Minter";
+            case 11:
+                return "Holder";
         }
     }
 
@@ -261,6 +270,8 @@ const char* resolve_field_name(field_t* field) {
                 return "NFToken";
             case 16:
                 return "Signer";
+            case 15:
+                return "Permission";
             case 27:
                 return "Auth Account";
         }
@@ -280,6 +291,8 @@ const char* resolve_field_name(field_t* field) {
                 return "NFTokens";
             case 25:
                 return "Auth Accounts";
+            case 29:
+                return "Permissions";
         }
     }
 
@@ -329,6 +342,9 @@ const char* resolve_field_name(field_t* field) {
 // name is a field it cannot explain to the user during review, even
 // though it is still part of the signed data.
 bool is_field_recognized(field_t* field) {
+    if (is_permission_value(field)) {
+        return resolve_permission_name(field->data.u32) != NULL;
+    }
     return resolve_field_name(field) != UNKNOWN_FIELD_NAME;
 }
 

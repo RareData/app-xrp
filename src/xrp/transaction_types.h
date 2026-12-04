@@ -49,12 +49,14 @@
 #define TRANSACTION_NFTOKEN_CANCEL_OFFER   28
 #define TRANSACTION_NFTOKEN_ACCEPT_OFFER   29
 #define TRANSACTION_CLAWBACK               30
+#define TRANSACTION_AMM_CLAWBACK           31
 #define TRANSACTION_AMM_CREATE             35
 #define TRANSACTION_AMM_DEPOSIT            36
 #define TRANSACTION_AMM_WITHDRAW           37
 #define TRANSACTION_AMM_VOTE               38
 #define TRANSACTION_AMM_BID                39
 #define TRANSACTION_AMM_DELETE             40
+#define TRANSACTION_DELEGATE_SET           64
 
 static inline bool is_transaction_type_field(field_t *field) {
     return field->data_type == STI_UINT16 && field->id == XRP_UINT16_TRANSACTION_TYPE;

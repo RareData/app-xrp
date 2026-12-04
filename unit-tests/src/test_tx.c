@@ -133,6 +133,10 @@ static const char* testcases[] = {
     "../../tests/standalone/testcases/28-amm-bid/01-basic.raw",
     "../../tests/standalone/testcases/28-amm-bid/02-min-max.raw",
     "../../tests/standalone/testcases/29-amm-vote/01-basic.raw",
+    "../../tests/standalone/testcases/31-amm-clawback/01-basic.raw",
+    "../../tests/standalone/testcases/31-amm-clawback/02-two-assets.raw",
+    "../../tests/standalone/testcases/32-delegate-set/01-basic.raw",
+    "../../tests/standalone/testcases/32-delegate-set/02-remove.raw",
     NULL,
 };
 
@@ -183,6 +187,10 @@ static const char* negative_testcases[] = {
     "03-nftoken-accept-offer.raw",
     "../../tests/standalone/testcases/blind-sign/"
     "04-nftoken-accept-offer-broker.raw",
+    // A DelegateSet permission the app can't name (here CredentialCreate)
+    // can't be shown to the user, so it must blind sign.
+    "../../tests/standalone/testcases/blind-sign/"
+    "05-delegate-set-unknown-permission.raw",
     NULL,
 };
 

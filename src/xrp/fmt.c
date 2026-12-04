@@ -65,6 +65,9 @@ void format_field(field_t* field, field_value_t* dst) {
         case STI_CURRENCY:
             currency_formatter(field, dst);
             break;
+        case STI_NO_PERMISSIONS:
+            no_permissions_formatter(field, dst);
+            break;
         case STI_ISSUE:
             currency_formatter(field, dst);
             break;

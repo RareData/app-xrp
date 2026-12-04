@@ -1,0 +1,26 @@
+{
+    "TransactionType": "DelegateSet",
+    "Account": "OWN_ADDR",
+    "Fee": "10",
+    "Flags": 0,
+    "Sequence": 33,
+    "Authorize": "rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW",
+    "Permissions": [
+        {
+            "Permission": {
+                "PermissionValue": "Payment"
+            }
+        },
+        {
+            "Permission": {
+                "PermissionValue": "TrustlineFreeze"
+            }
+        },
+        {
+            "Permission": {
+                "PermissionValue": "TrustlineUnfreeze"
+            }
+        }
+    ],
+    "SigningPubKey": "OWN_PUBKEY"
+}
