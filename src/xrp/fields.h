@@ -41,6 +41,7 @@ typedef enum {
 
     // Custom field types
     STI_CURRENCY = 0xF0,
+    STI_NO_PERMISSIONS = 0xF2,
     STI_SIGNING_ACCOUNT = 0xF1,
 } field_type_t;
 
@@ -80,6 +81,7 @@ typedef enum {
 #define XRP_UINT32_TICKET_COUNT          0x28
 #define XRP_UINT32_TICKET_SEQUENCE       0x29
 #define XRP_UINT32_NFTOKEN_TAXON         0x2A
+#define XRP_UINT32_PERMISSION_VALUE      0x34
 // HASH128
 #define XRP_HASH128_EMAIL_HASH 0x01
 // HASH256
@@ -150,6 +152,7 @@ typedef enum {
 #define XRP_ACCOUNT_OTHER_CHAIN_DESTINATION    0x13
 #define XRP_ACCOUNT_ATTESTATION_SIGNER_ACCOUNT 0x14
 #define XRP_ACCOUNT_ATTESTATION_REWARD_ACCOUNT 0x15
+#define XRP_ACCOUNT_HOLDER                     0x0B
 #define XRP_ACCOUNT_DELEGATE                   0x0C
 #define XRP_ACCOUNT_LOCKING_CHAIN_DOOR         0x16
 #define XRP_ACCOUNT_ISSUING_CHAIN_DOOR         0x17

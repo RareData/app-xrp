@@ -121,6 +121,10 @@ static const char* resolve_transaction_name(uint16_t value) {
             return "Domain Set";
         case TRANSACTION_PERMISSIONED_DOMAIN_DELETE:
             return "Domain Delete";
+        case TRANSACTION_AMM_CLAWBACK:
+            return "AMM Clawback";
+        case TRANSACTION_DELEGATE_SET:
+            return "Delegate Set";
         default:
             return "Unknown";
     }
@@ -137,8 +141,62 @@ void uint16_formatter(field_t* field, field_value_t* dst) {
     }
 }
 
+bool is_permission_value(field_t* field) {
+    return field->data_type == STI_UINT32 && field->id == XRP_UINT32_PERMISSION_VALUE;
+}
+
+// A DelegateSet permission is either a whole transaction type (its type
+// number plus one) or one of the granular permissions from 65537 on. NULL
+// for a value the app can't name, which then forces blind signing.
+const char* resolve_permission_name(uint32_t value) {
+    switch (value) {
+        case 65537:
+            return "Trustline Authorize";
+        case 65538:
+            return "Trustline Freeze";
+        case 65539:
+            return "Trustline Unfreeze";
+        case 65540:
+            return "Account Domain Set";
+        case 65541:
+            return "Account Email Hash Set";
+        case 65542:
+            return "Account Message Key Set";
+        case 65543:
+            return "Account Transfer Rate Set";
+        case 65544:
+            return "Account Tick Size Set";
+        case 65545:
+            return "Payment Mint";
+        case 65546:
+            return "Payment Burn";
+        case 65547:
+            return "MPToken Issuance Lock";
+        case 65548:
+            return "MPToken Issuance Unlock";
+        default:
+            break;
+    }
+
+    if (value == 0 || value > UINT16_MAX + 1u) {
+        return NULL;
+    }
+
+    uint16_t transaction_type = (uint16_t) (value - 1);
+    if (transaction_type == TRANSACTION_INVALID) {
+        return NULL;
+    }
+
+    const char* name = resolve_transaction_name(transaction_type);
+    return strcmp(name, "Unknown") == 0 ? NULL : name;
+}
+
 void uint32_formatter(field_t* field, field_value_t* dst) {
-    if (is_flag(field)) {
+    if (is_permission_value(field)) {
+        const char* name = resolve_permission_name(field->data.u32);
+        strncpy(dst->buf, name == NULL ? "Unknown" : name, sizeof(dst->buf) - 1);
+        dst->buf[sizeof(dst->buf) - 1] = '\x00';
+    } else if (is_flag(field)) {
         format_flags(field, dst);
     } else if (is_time(field)) {
         format_time(field, dst);
@@ -150,6 +208,11 @@ void uint32_formatter(field_t* field, field_value_t* dst) {
         uint32_t value = field->data.u32;
         snprintf(dst->buf, sizeof(dst->buf), "%u", value);
     }
+}
+
+void no_permissions_formatter(field_t* field, field_value_t* dst) {
+    (void) field;
+    strncpy(dst->buf, "[none]", sizeof(dst->buf));
 }
 
 void hash_formatter128(field_t* field, field_value_t* dst) {

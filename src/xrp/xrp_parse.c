@@ -133,6 +133,8 @@ static bool is_supported_transaction_type(uint16_t t) {
         case TRANSACTION_CREDENTIAL_DELETE:
         case TRANSACTION_PERMISSIONED_DOMAIN_SET:
         case TRANSACTION_PERMISSIONED_DOMAIN_DELETE:
+        case TRANSACTION_AMM_CLAWBACK:
+        case TRANSACTION_DELEGATE_SET:
             return true;
         default:
             return false;
@@ -662,6 +664,18 @@ err_t post_process_transaction(parseContext_t* context) {
         field->data_type = STI_ACCOUNT;
         field->id = XRP_ACCOUNT_REGULAR_KEY;
         field->data.ptr = NULL;  // Special value to indicate empty regular key
+    }
+
+    // DelegateSet without any permission removes all the delegate's access:
+    // show that instead of a review with nothing about permissions
+    if (context->transaction_type == TRANSACTION_DELEGATE_SET &&
+        !has_field(context, STI_UINT32, XRP_UINT32_PERMISSION_VALUE, false)) {
+        field_t* field;
+        CHECK(append_new_field(context, &field));
+        field->data_type = STI_NO_PERMISSIONS;
+        field->id = 1;
+        field->length = 0;
+        field->data.ptr = NULL;
     }
 
     // NFTokenModify without a URI removes the NFToken's URI: show that
