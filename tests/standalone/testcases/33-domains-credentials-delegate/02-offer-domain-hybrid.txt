@@ -1,0 +1,8 @@
+Transaction Type; Create Offer
+Account;   rTooLkitCks     h5mQa67eaa2     JaWHDBnHkpy   
+Flags; Hybrid
+Domain ID; a738a1e6e8505e1fc77bbb9fef84ff9a9c609f2739e0f9573cdd6367100a0aa9
+Taker Pays; FOO 100
+Issuer;   rsA2Lpzuawew    SBQXkiju3YQ     TMzW13pAAdW   
+Taker Gets; XRP 50
+Fee; XRP 0.00001

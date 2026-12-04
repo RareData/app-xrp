@@ -1,0 +1,9 @@
+{
+    "TransactionType": "PermissionedDomainDelete",
+    "Account": "OWN_ADDR",
+    "Fee": "10",
+    "Flags": 0,
+    "Sequence": 63,
+    "DomainID": "A738A1E6E8505E1FC77BBB9FEF84FF9A9C609F2739E0F9573CDD6367100A0AA9",
+    "SigningPubKey": "OWN_PUBKEY"
+}

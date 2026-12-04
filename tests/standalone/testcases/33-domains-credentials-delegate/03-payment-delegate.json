@@ -1,0 +1,11 @@
+{
+    "TransactionType": "Payment",
+    "Account": "rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW",
+    "Destination": "rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn",
+    "Amount": "1000000",
+    "Fee": "10",
+    "Flags": 0,
+    "Sequence": 43,
+    "Delegate": "OWN_ADDR",
+    "SigningPubKey": "OWN_PUBKEY"
+}
