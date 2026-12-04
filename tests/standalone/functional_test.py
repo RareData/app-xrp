@@ -8,6 +8,7 @@ pytest-3 -v -s
 from pathlib import Path
 
 import pytest
+from ecdsa.keys import BadSignatureError  # type: ignore [import]
 from ledgered.devices import Device, DeviceType  # type: ignore [import]
 from ledgerwallet.params import Bip32Path  # type: ignore [import]
 from ragger.backend import BackendInterface, RaisePolicy
@@ -15,9 +16,10 @@ from ragger.bip import CurveChoice, calculate_public_key_and_chaincode
 from ragger.error import ExceptionRAPDU
 from ragger.navigator import Navigator, NavIns, NavInsID
 from ragger.navigator.navigation_scenario import NavigateWithScenario
+from xrpl.core import addresscodec
 
 from .utils import DEFAULT_BIP32_PATH, DEFAULT_PATH, verify_ecdsa_secp256k1, verify_version
-from .xrp import Errors, XRPClient
+from .xrp import P2, Errors, XRPClient
 
 
 def test_app_configuration(backend: BackendInterface, navigator: Navigator, default_screenshot_path: Path):
@@ -365,3 +367,59 @@ def test_sign_all_zero_currency_issued_amount(backend: BackendInterface, navigat
         with xrp.sign(DEFAULT_BIP32_PATH + tx):
             pass  # error is synchronous — returned before yield
     assert err.value.status != Errors.SW_SUCCESS
+
+
+SIGNING_FOR = addresscodec.decode_classic_address("rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn")
+TESTCASES = Path(__file__).parent / "testcases"
+MULTI_SIGN_TX = TESTCASES / "01-payment" / "17-multi-sign-parallel.raw"
+SINGLE_SIGN_TX = TESTCASES / "01-payment" / "01-basic.raw"
+
+
+def _read_tx(raw_tx_path: Path) -> tuple[bytes, str]:
+    return raw_tx_path.read_bytes(), str(raw_tx_path)
+
+
+def test_sign_for_account(
+    backend: BackendInterface,
+    device: Device,
+    navigator: Navigator,
+    scenario_navigator: NavigateWithScenario,
+):
+    """A device holding another account's regular key multi-signs for that account."""
+    xrp = XRPClient(backend, navigator)
+    tx, raw_tx_path = _read_tx(MULTI_SIGN_TX)
+
+    backend.wait_for_home_screen()
+    text = "^Hold to sign$" if device.touchable else "^Sign transaction?"
+    with xrp.sign(DEFAULT_BIP32_PATH + SIGNING_FOR + tx, P2.CURVE_SECP256K1 | P2.SIGN_FOR_ACCOUNT):
+        scenario_navigator.review_approve(test_name="sign-for-account", custom_screen_text=text)
+
+    reply = xrp.get_async_response()
+    assert reply and reply.status == Errors.SW_SUCCESS
+
+    assert verify_ecdsa_secp256k1(tx, reply.data, raw_tx_path, signing_account=SIGNING_FOR)
+    with pytest.raises(BadSignatureError):
+        verify_ecdsa_secp256k1(tx, reply.data, raw_tx_path)
+
+
+def test_sign_for_account_refuses_single_sign(backend: BackendInterface, navigator: Navigator):
+    """Signing for another account only makes sense when multi-signing."""
+    xrp = XRPClient(backend, navigator)
+    tx, _ = _read_tx(SINGLE_SIGN_TX)
+
+    backend.raise_policy = RaisePolicy.RAISE_ALL_BUT_0x9000
+    with pytest.raises(ExceptionRAPDU) as error:
+        with xrp.sign(DEFAULT_BIP32_PATH + SIGNING_FOR + tx, P2.CURVE_SECP256K1 | P2.SIGN_FOR_ACCOUNT):
+            pass
+    assert error.value.status == Errors.SW_INVALID_STATE
+
+
+def test_sign_for_account_requires_account(backend: BackendInterface, navigator: Navigator):
+    """The account to sign for must follow the derivation path in full."""
+    xrp = XRPClient(backend, navigator)
+
+    backend.raise_policy = RaisePolicy.RAISE_ALL_BUT_0x9000
+    with pytest.raises(ExceptionRAPDU) as error:
+        with xrp.sign(DEFAULT_BIP32_PATH + SIGNING_FOR[:10], P2.CURVE_SECP256K1 | P2.SIGN_FOR_ACCOUNT):
+            pass
+    assert error.value.status == Errors.SW_INVALID_PATH

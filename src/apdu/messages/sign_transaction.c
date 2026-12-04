@@ -77,17 +77,25 @@ void sign_transaction() {
 
     io_seproxyhal_io_heartbeat();
 
-    // Append public key to end of transaction if multi-signing
+    // Append the signer's account ID to the end of the transaction if
+    // multi-signing: the account the host asked to sign for (whose regular key
+    // this device holds), or else the account of this device's own key
     if (parse_context.has_empty_pub_key) {
-        cx_ecfp_public_key_t public_key;
-
-        xrp_pubkey_t* public_key_data = (xrp_pubkey_t*)key_buffer;
         uint8_t* suffix_data = key_buffer + XRP_PUBKEY_SIZE;
 
-        CX_CHECK(cx_ecfp_generate_pair_no_throw(
-            tmp_ctx.transaction_context.curve, &public_key, &private_key, 1));
-        xrp_compress_public_key(&public_key, public_key_data);
-        CX_CHECK(xrp_public_key_hash160(public_key_data, suffix_data));
+        if (parse_context.signing_account != NULL) {
+            memmove(suffix_data, parse_context.signing_account->buf, suffix_length);
+        } else {
+            cx_ecfp_public_key_t public_key;
+            xrp_pubkey_t* public_key_data = (xrp_pubkey_t*) key_buffer;
+
+            CX_CHECK(cx_ecfp_generate_pair_no_throw(tmp_ctx.transaction_context.curve,
+                                                    &public_key,
+                                                    &private_key,
+                                                    1));
+            xrp_compress_public_key(&public_key, public_key_data);
+            CX_CHECK(xrp_public_key_hash160(public_key_data, suffix_data));
+        }
 
         memmove(tmp_ctx.transaction_context.raw_tx +
                     tmp_ctx.transaction_context.raw_tx_length,
@@ -202,6 +210,19 @@ int handle_first_packet(uint8_t p1, uint8_t p2, uint8_t* work_buffer,
     }
     tmp_ctx.transaction_context.curve =
         (((p2 & P2_ED25519) != 0) ? CX_CURVE_Ed25519 : CX_CURVE_256K1);
+
+    // The account to multi-sign for follows the path when the host asks to
+    // sign for another account
+    if ((p2 & P2_SIGN_FOR_ACCOUNT) != 0) {
+        if (G_called_from_swap || data_length < XRP_ACCOUNT_SIZE) {
+            return io_send_sw(0x6A80);
+        }
+
+        memmove(tmp_ctx.transaction_context.signing_account.buf, work_buffer, XRP_ACCOUNT_SIZE);
+        parse_context.signing_account = &tmp_ctx.transaction_context.signing_account;
+        work_buffer += XRP_ACCOUNT_SIZE;
+        data_length -= XRP_ACCOUNT_SIZE;
+    }
 
     return handle_packet_content(p1, p2, work_buffer, data_length);
 }

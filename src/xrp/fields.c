@@ -27,6 +27,10 @@
         field->array_info.type == 0)                   \
     return true
 
+bool is_signing_account_field(field_t* field) {
+    return field->data_type == STI_SIGNING_ACCOUNT;
+}
+
 bool is_normal_account_field(field_t* field) {
     return field->data_type == STI_ACCOUNT &&
            field->id == XRP_ACCOUNT_ACCOUNT && field->array_info.type == 0;
@@ -298,6 +302,13 @@ const char* resolve_field_name(field_t* field) {
         switch (field->id) {
             case 1:
                 return "Currency";
+        }
+    }
+
+    if (field->data_type == STI_SIGNING_ACCOUNT) {
+        switch (field->id) {
+            case 1:
+                return "Signing For";
         }
     }
 

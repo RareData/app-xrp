@@ -26,7 +26,7 @@ uint8_t get_priority_score(field_t* field) {
         return 0;
     }
 
-    if (is_normal_account_field(field)) {
+    if (is_normal_account_field(field) || is_signing_account_field(field)) {
         return 1;
     }
 

@@ -30,6 +30,7 @@ class P1(IntEnum):
 class P2(IntEnum):
     NO_CHAIN_CODE = 0x00
     CHAIN_CODE = 0x01
+    SIGN_FOR_ACCOUNT = 0x20
     CURVE_SECP256K1 = 0x40
     CURVE_ED25519 = 0x80
 
@@ -128,6 +129,7 @@ class Errors(IntEnum):
     SW_INTERNAL_1 = 0x6803
     SW_INTERNAL_2 = 0x6807
     SW_INTERNAL_3 = 0x6813
+    SW_INVALID_STATE = 0x6809
     SW_SECURITY_STATUS = 0x6982
     SW_WRONG_ADDRESS = 0x6985
     SW_INVALID_PATH = 0x6A80
@@ -179,7 +181,7 @@ class XRPClient:
             yield reply
 
     @contextmanager
-    def sign(self, payload):
+    def sign(self, payload, p2: int = P2.CURVE_SECP256K1):
         messages = split_message(payload, MAX_APDU_LEN)
         if len(messages) == 1:
             # A single message to send
@@ -188,12 +190,12 @@ class XRPClient:
             # Send the 1st message
             p1 = P1.FIRST
             for msg in messages[:-1]:
-                self._exchange(Ins.SIGN, p1, P2.CURVE_SECP256K1, msg)
+                self._exchange(Ins.SIGN, p1, p2, msg)
                 # Send the intermediate messages
                 p1 = P1.INTER
             # Send the last message
             p1 = P1.LAST
-        with self._exchange_async(Ins.SIGN, p1, P2.CURVE_SECP256K1, messages[-1]) as reply:
+        with self._exchange_async(Ins.SIGN, p1, p2, messages[-1]) as reply:
             yield reply
 
     def get_async_response(self) -> RAPDU | None:

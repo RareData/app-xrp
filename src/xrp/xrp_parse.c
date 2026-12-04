@@ -658,6 +658,22 @@ err_t post_process_transaction(parseContext_t* context) {
         field->data.ptr = NULL;  // Special value to indicate empty regular key
     }
 
+    // Show which account a multi-signature is made for when the host asked
+    // to sign for another account. That is only meaningful when multi-signing.
+    if (context->signing_account != NULL) {
+        if (!context->has_empty_pub_key) {
+            err.err = INVALID_STATE;
+            return err;
+        }
+
+        field_t* field;
+        CHECK(append_new_field(context, &field));
+        field->data_type = STI_SIGNING_ACCOUNT;
+        field->id = 1;
+        field->length = XRP_ACCOUNT_SIZE;
+        field->data.account = context->signing_account;
+    }
+
     return err;
 }
 
